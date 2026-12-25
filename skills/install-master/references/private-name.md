@@ -51,7 +51,15 @@ Note its SHA-256 fingerprint in `docs/site/README.md`, "The mylab master". Then:
 
 - **This machine,** for `curl` and `labctl`: ask first, as it changes what the machine trusts. On macOS, `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain site/master/root-ca.crt`. On Debian and Ubuntu, copy it into `/usr/local/share/ca-certificates/` with a `.crt` name, then `sudo update-ca-certificates`. Until then, check with `curl --cacert site/master/root-ca.crt`.
 - **People's devices:** each must trust it the same way, for the browser and `labctl`. Firefox keeps its own list: import it in its certificate settings. Tell the person, and write it in `docs/site/README.md`, "TLS for services", for whoever joins later.
-- **Managed servers:** each must trust it before `worker-install`, which downloads the worker from the master. Once `labctl` is logged in, `/setup` stores the root as the platform variable `MASTER_ROOT_CA`, and its playbook `trust-master-ca` installs it on a project's servers (`skills/setup/references/first-project.md`, step 5).
+- **Managed servers:** each must trust it before `worker-install`, which downloads the worker from the master. `SKILL.md`, step 11, stores the root as the platform variable `MASTER_ROOT_CA`. Then, in each project, before its first `worker-install`, and again after adding a server, this skill's playbook installs it on the project's servers. Debian and Ubuntu only; running it again changes nothing:
+
+  ```sh
+  labctl playbook create trust-master-ca -f skills/install-master/assets/trust-master-ca.yml \
+    --description "Makes the servers trust the mylab master's CA" --project <project>
+  labctl run trust-master-ca --follow --project <project>
+  ```
+
+  Copy it to `projects/<project>/playbooks/trust-master-ca.yml` too, so that the project's files have it, and GitOps keeps it.
 - **A connected Kubernetes cluster:** `labctl cluster connect --ca-file site/master/root-ca.crt` gives it to the workers in the cluster.
 
 Never work around a certificate error with `-k`, `--allow-insecure` or a checksum skipped: a binary or a session that wasn't verified could be anyone's.

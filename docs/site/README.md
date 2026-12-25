@@ -2,8 +2,10 @@
 
 <!--
 The skills read this page before they act. It says how *this* company's
-infrastructure works, which no generic skill can know. The setup skill fills
-it in with you. Until then, the <...> placeholders tell the skills to ask.
+infrastructure works, which no generic skill can know. The skills fill it in
+with you as they go: install-master the master, gitops the GitOps section,
+and the rest when a task first needs it. Until then, the <...> placeholders
+tell the skills to ask.
 
 Facts and procedures only: never a secret's value. Name a secret, and say
 where it lives. Keep it current: a wrong fact here is worse than a missing one.
@@ -19,8 +21,14 @@ such as network/README.md, and link it from here.
 - **Its files:** <`/opt/mylab`: the release's deploy/, .env and our overrides, such as compose.local.yaml, copied in the repository's `site/master/`, as [master](master/) describes>
 - **How it's upgraded:** <the procedure: a backup, the new version in .env, the release's deploy/ copied over, docker compose pull and up -d, /version, then the release notes' steps, such as worker-install in every project. Who may do it>
 - **Where its backups go:** <where, how often, and where the KEK is kept, apart from them>
-- **Where new versions come from:** <the releases page or registry that /maintenance compares with>
+- **Where new versions come from:** <the releases page or registry that /upgrade-master compares with>
 - **Which releases we take:** <stable only, or pre-releases too>
+
+## GitOps
+
+- **The repository in mylab:** <its name in mylab, its URL and branch, and its credentials: a read-only deploy key, or a token and where it's kept>
+- **Syncs:** <a webhook, whose secret is on the forge alone, and polling every N seconds; or polling alone>
+- **Bindings:** <docs/ as the company docs, playbooks/ as the platform's, and each bound project, with whether its pushes deploy>
 
 ## Reaching things
 

@@ -1,6 +1,6 @@
 ---
 name: install-master
-description: Install a mylab master on a Linux server. Checks the server, picks the release, lays out /opt/mylab from the release's deploy/, creates the encryption key and the mail password on the host so that neither passes through the conversation, sets up TLS (a public name with Let's Encrypt, or a private one with Caddy's own CA), starts the master and checks it from outside, has the person create the first admin, takes a first backup, and records the installation and its upgrade procedure in this repository. Use it whenever someone wants to install, deploy, self-host or set up a mylab master, says "/install-master", "install mylab on <host>", "deploy the master", "put mylab on our server", or when /setup finds no master. Not for upgrading a master that runs (/maintenance), or for deploying services onto mylab (/deploy).
+description: Install a mylab master on a Linux server. Checks the server, picks the release, lays out /opt/mylab from the release's deploy/, creates the encryption key and the mail password on the host so that neither passes through the conversation, sets up TLS (a public name with Let's Encrypt, or a private one with Caddy's own CA), starts the master and checks it from outside, has the person create the first admin, takes a first backup, installs labctl here and logs the person in, and records the installation and its upgrade procedure in this repository. The onboarding skill ends by starting it. Use it whenever someone wants to install, deploy, self-host or set up a mylab master, says "/install-master", "install mylab on <host>", "deploy the master", "put mylab on our server", or "let's install it". Not for upgrading a master that runs (/upgrade-master).
 compatibility: Needs a Linux host, amd64 or arm64, that it reaches over SSH with a user who may use sudo, or that it runs on. The host needs Docker Engine with the Compose v2 plugin, which it installs on approval. The person needs a domain name, an SMTP account (or placeholders for a trial) and a password manager. Uses ssh, curl and openssl here.
 argument-hint: "[the host, and the master's domain]"
 ---
@@ -20,9 +20,9 @@ Explain each phase briefly as you start it. Installing the master is often the p
 
 ## 0. What's there already
 
-- **A master already?** If `docs/site/README.md` names a master's URL, ask it: `curl -fsS <url>/version`. One that answers is installed: this skill isn't for it. Upgrades are `/maintenance`'s, and connecting to it is `/setup`'s.
+- **A master already?** If `docs/site/README.md` names a master's URL, ask it: `curl -fsS <url>/version`. One that answers is installed: this skill isn't for it. Upgrades are `/upgrade-master`'s, and `references/labctl.md` connects this machine to it.
 - **Only trying mylab?** Point the person to the dev lab instead: mylab's README, "Quick start", runs the master, servers to manage and a mail catcher in containers on their machine, with `make lab-up`. This skill is for a master that stays up.
-- **The host and the name:** if the request doesn't give them, ask.
+- **The host and the name:** if the request doesn't give them, ask. When `/onboarding` started this skill, it has the person's answers already: don't ask again.
 
 ## 1. Decide, with the person
 
@@ -176,7 +176,7 @@ A restart of the master before that makes a new token. Suggest that the admin tu
 
 ## 9. A private CA: its root
 
-Only for a private name: `references/private-name.md`, "Trusting the CA". It saves the root as `site/master/root-ca.crt`, has the person's devices trust it, and says how managed servers will.
+Only for a private name: `references/private-name.md`, "Trusting the CA". It saves the root as `site/master/root-ca.crt`, and has this machine and the person's devices trust it. The managed servers' part comes once `labctl` is logged in, in step 11.
 
 ## 10. A first backup
 
@@ -196,14 +196,25 @@ EOF
 
 Move it off the host, to where `docs/site/README.md` says backups go. If there's no plan for regular backups yet, ask where this one goes, and write a ticket. A backup holds the secrets encrypted, so it's useless without the KEK, but keep it as private as the KEK all the same. A master without backups loses every project's settings, keys and secrets with its disk.
 
-## 11. Record
+## 11. labctl on this machine
+
+Install `labctl` from the new master, and have the person approve its login in their browser: `references/labctl.md`. The person is the master's only admin, so `labctl auth status` shows them holding every permission.
+
+**A private CA:** store its root as a platform variable now, so that every project's servers can trust it before their workers are installed, with this skill's `trust-master-ca` playbook (`references/private-name.md`, "Trusting the CA"):
+
+```sh
+labctl platform-variable create MASTER_ROOT_CA --value-file site/master/root-ca.crt \
+  --description "The mylab master's root CA, which managed servers must trust"
+```
+
+## 12. Record
 
 - **`docs/site/README.md`, "The mylab master":**
   - the URL, the host and its SSH user, and the TLS;
   - the files: `/opt/mylab`, and which overrides it has;
   - the backups, and where the KEK is kept, apart from them;
   - where new versions come from, `https://github.com/analitika-tech/mylab/releases`, and which releases the site takes;
-  - how it's upgraded, which `/maintenance` follows. Take it from the release's upgrade guide, for this host: a backup; the new version in `.env`; the new release's `deploy/` copied over `/opt/mylab`, which leaves the overrides alone; `docker compose pull && docker compose up -d`; `/version`; then the release notes' steps, such as `worker-install` in every project. Without a release: build `main` again, as the upgrade guide's "Before the first release" says.
+  - how it's upgraded, which `/upgrade-master` follows. Take it from the release's upgrade guide, for this host: a backup; the new version in `.env`; the new release's `deploy/` copied over `/opt/mylab`, which leaves the overrides alone; `docker compose pull && docker compose up -d`; `/version`; then the release notes' steps, such as `worker-install` in every project. Without a release: build `main` again, as the upgrade guide's "Before the first release" says.
 - **`site/master/`:** copies of `.env` and of each override, such as `compose.local.yaml` and `Caddyfile.local`, fetched with `scp`, and the private CA's root. Never anything from `secrets/`. `docs/site/master/README.md` says what's there.
 - **`docs/changes/<today>-install-master/README.md`,** from `docs/changes/_template.md`: the decisions, the version, what you changed on the host, what the person did themselves, and every check with what it showed.
 - **`docs/decisions/<today>-master-tls/README.md`,** when the TLS was a real choice between a public and a private name.
@@ -211,6 +222,9 @@ Move it off the host, to where `docs/site/README.md` says backups go. If there's
 
 Then `scripts/check.sh`.
 
-## 12. Hand over
+## 13. Hand over
 
-Finish with a short summary: the URL, the version, where the KEK and the backup are (the places, never the values), and what's left. The next step is `/setup`: it installs `labctl` from this master, logs the person in, fills in the rest of `docs/site/README.md` with them, and can build a first project.
+Finish with a short summary: the URL, the version, where the KEK and the backup are (the places, never the values), and what's left. Then what's next:
+- **A first project,** in the web UI or with `labctl`: mylab's Concepts page, "A new server, in order", and its guides to forming a Swarm or a Kubernetes cluster, or connecting one. The project's files and docs go in `projects/<project>/`, as `projects/README.md` says.
+- **`/gitops`,** once this repository is on a forge that the master reaches: mylab then serves `docs/` as the company's docs, and follows the playbooks, stacks and resources here.
+- **`/upgrade-master`,** when a new release is out.

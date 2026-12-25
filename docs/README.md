@@ -22,4 +22,4 @@ mylab shows them the way the forge does:
 
 ## Keeping them current
 
-`site/README.md` is filled in by the `setup` skill, by interview. When something changes, the record of that change updates it in the same commit. When it grows, give a topic a page of its own below it, such as `site/network/README.md`, and link it from `site/README.md`, which the skills read first.
+`site/README.md` is filled in as the skills go: `install-master` writes "The mylab master", `gitops` writes "GitOps", and the rest is asked of the person when a task first needs it. When something changes, the record of that change updates it in the same commit. When it grows, give a topic a page of its own below it, such as `site/network/README.md`, and link it from `site/README.md`, which the skills read first.

@@ -1,6 +1,6 @@
 # <YYYY-MM-DD>: <what changed, in a few words>
 
-- **Asked by:** <who>, <how: "/deploy Invoice Ninja", a ticket>
+- **Asked by:** <who>, <how: "/upgrade-master", a ticket>
 - **Done by:** <who, or which agent and skill>
 - **Project:** <project>, on <master URL>
 

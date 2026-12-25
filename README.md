@@ -1,6 +1,6 @@
 # mylab skillset
 
-Where every mylab user starts: the skills that let an AI agent set up, deploy to and maintain [mylab](https://github.com/analitika-tech/mylab), and the place where your company's own knowledge about its infrastructure lives beside them.
+Where every mylab user starts: the skills that let an AI agent introduce [mylab](https://github.com/analitika-tech/mylab), install its master, connect your infrastructure's repository to it and upgrade it, and the place where your company's own knowledge about its infrastructure lives beside them.
 
 mylab itself, its code and its docs, is at [github.com/analitika-tech/mylab](https://github.com/analitika-tech/mylab). Its served docs, such as [Install the master](https://github.com/analitika-tech/mylab/blob/main/docs/site/operations/install.md), are the reference that these skills follow: a skill adds the decisions, the checks and the records around them.
 
@@ -22,10 +22,10 @@ The skills read `docs/site/` before they act, and ask the master for anything ex
 
 | Command | What it does | Say, for example |
 | --- | --- | --- |
-| `/install-master` | Installs the mylab master on a Linux server of yours, over SSH: checks the server, picks the release, creates the encryption key and the mail password on the server so that neither passes through the agent, sets up TLS with a public or a private name, starts it and checks it from outside, has you create the first admin, takes a first backup, and records the installation and how it's upgraded | "install mylab on lab-1.example.com, as lab.example.com" |
-| `/setup` | Gets someone started. With no master yet, it runs `/install-master` first. Then it installs `labctl` from your master, logs you in, writes your site's knowledge into `docs/site/README.md` with you, and, if you want, builds a first project with servers, a Swarm cluster and workers | "set me up with our mylab at https://lab.example.com" |
-| `/deploy` | Deploys a service, or changes one that runs: writes its Compose file in `projects/`, creates its secrets, validates and previews it, deploys it, publishes it behind your proxy, checks that it really works, and records it | "/deploy Invoice Ninja at invoices.internal.example.com" |
-| `/maintenance` | Compares `labctl`, the master and every project's workers with the versions available, updates what you approve, and reports what needs attention, such as expiring credentials | "check whether anything in mylab needs an update" |
+| `/onboarding` | Where everyone starts. It finds out where you stand, explains mylab's concepts at the depth you want (the master and its workers, projects, clusters, stacks and resources, playbooks, variables, GitOps), explains this repository, briefs you on what comes next and what to have ready, and ends by starting `/install-master` | "onboard me", or "what is mylab, and where do I start?" |
+| `/install-master` | Installs the mylab master on a Linux server of yours, over SSH: checks the server, picks the release, creates the encryption key and the mail password on the server so that neither passes through the agent, sets up TLS with a public or a private name, starts it and checks it from outside, has you create the first admin, takes a first backup, installs `labctl` here and logs you in, and records the installation and how it's upgraded | "install mylab on lab-1.example.com, as lab.example.com" |
+| `/gitops` | Connects this repository to your master, so that mylab follows it: a read-only deploy key, the forge's webhook, `docs/` as your company docs, `playbooks/` as the platform's playbooks, and each `projects/<project>/` bound to its project, with auto-deploy turned on once the files match what runs | "make mylab follow this repository" |
+| `/upgrade-master` | Upgrades the master to a newer release: compares the master, the workers and `labctl` with the newest release, reads the notes, plans and asks, backs up first, upgrades with your site's procedure, checks it, then upgrades the workers and `labctl`, and records it | "is there a new mylab release? Upgrade us" |
 
 The skills are folders in `skills/`, each with a `SKILL.md` and the references that it reads when needed. They ask before anything that's hard to undo: changes outside mylab, such as DNS, VPN rules and firewalls; deletions; and upgrades of the master.
 
@@ -43,13 +43,13 @@ The skills are folders in `skills/`, each with a `SKILL.md` and the references t
 
    Don't use your forge's "template" button: it drops the history that updates need.
 
-2. **Open it in your agent,** from the repository's root, and run `/setup`. With Claude Code, that's `claude` in this folder.
-   - **With no mylab yet,** setup runs `/install-master`, which installs it on a Linux server of yours that it reaches over SSH. It asks how mylab will be reached, which decides its TLS: a public name with Let's Encrypt, or a private one on your LAN or VPN. It creates the encryption key, which you keep in your password manager, and has you create the first admin in your browser. To only try mylab first, mylab's own README has a dev lab that runs on your machine.
-   - **With a master,** it asks for its URL.
+2. **Open it in your agent,** from the repository's root, and run `/onboarding`. With Claude Code, that's `claude` in this folder. It explains mylab and this repository, tells you what to have ready, and then starts `/install-master`:
+   - **With no mylab yet,** `/install-master` installs it on a Linux server of yours that it reaches over SSH. It asks how mylab will be reached, which decides its TLS: a public name with Let's Encrypt, or a private one on your LAN or VPN. It creates the encryption key, which you keep in your password manager, has you create the first admin in your browser, and logs `labctl` in, which you approve there too. To only try mylab first, mylab's own README has a dev lab that runs on your machine.
+   - **With a master,** onboarding only installs `labctl` from it, and logs it in.
 
-   Either way, it has you approve `labctl`'s login in your browser, and interviews you to fill in `docs/site/README.md`.
+3. **Build a first project,** in the web UI or with `labctl`, with mylab's guides: servers, their workers, and a Swarm or a Kubernetes cluster. Its files and docs go in `projects/<project>/`.
 
-3. **Deploy something,** with `/deploy`, and read what it wrote in `docs/changes/`.
+4. **Connect this repository,** with `/gitops`, and read what it wrote in `docs/changes/`.
 
 ## The layout
 
@@ -58,11 +58,11 @@ README.md            this file
 AGENTS.md            the rules for agents working here, whatever the agent
 CLAUDE.md            points Claude Code to AGENTS.md
 skills/              the generic skills, from upstream: don't edit them in your copy
-  install-master/  setup/  deploy/  maintenance/
+  onboarding/  install-master/  gitops/  upgrade-master/
 .claude/skills       a link to skills/, which Claude Code reads
 docs/                your company's docs, which mylab serves: folders, each with its README.md
   README.md          the docs' home page: what's where
-  site/README.md     your site's knowledge, which /setup fills in with you
+  site/README.md     your site's knowledge, which the skills fill in as they go
   site/<topic>/      more pages about the site, such as site/network/README.md
   site/master/       the page about the master's installation, whose files are in site/master/ below
   changes/           a record of each change that an agent or a person made: <date>-<what>/README.md
@@ -118,11 +118,11 @@ git merge upstream/main
 
 Updates merge cleanly as long as `skills/` is left as it is in your copy. When an update changes the layout, as the move of the docs into folders did, run `scripts/check.sh` after the merge: it names what in your copy doesn't fit yet. Move it with `git mv`, so that each file keeps its history. To change what a skill does in your environment, write it in `docs/site/README.md`, which the skills read first: "our DNS changes go through a pull request on the infra repository". Your own skills go in `skills/` too, under names of your own.
 
-Each skill works with the master in front of it, not with a version that it assumes. It checks what `labctl` and the master offer before it relies on a command. When the skills of `main` need a newer mylab than yours, `/maintenance` says so.
+Each skill works with the master in front of it, not with a version that it assumes. It checks what `labctl` and the master offer before it relies on a command. When the skills of `main` need a newer mylab than yours, `/upgrade-master` upgrades it.
 
 ## GitOps
 
-mylab can follow your copy: an admin connects the repository, binds its folders, and each push, or a poll, syncs what changed. mylab's guide [Follow a git repository](https://github.com/analitika-tech/mylab/blob/main/docs/site/guides/gitops.md) has the steps, and `labctl git -h` the commands.
+mylab can follow your copy: an admin connects the repository, binds its folders, and each push, or a poll, syncs what changed. `/gitops` does it with you. mylab's guide [Follow a git repository](https://github.com/analitika-tech/mylab/blob/main/docs/site/guides/gitops.md) has the details, and `labctl git -h` the commands.
 
 | Binding | Its folder | What it becomes in mylab |
 | --- | --- | --- |
@@ -137,11 +137,11 @@ mylab can follow your copy: an admin connects the repository, binds its folders,
 - **A Kubernetes resource:** each `*.yaml` or `*.yml` directly in `projects/<project>/<namespace>/`, named after its file, where the folder is one of the project's namespaces. mylab never creates a namespace from git. Two files of one name in two folders are both refused.
 - `docs/`, `playbooks/` and hidden folders are never stacks or namespaces, and files directly in `projects/<project>/` aren't read.
 
-A changed stack becomes a revision, and, with auto-deploy on, a deployment. Then `/deploy` commits and opens a pull request instead of running `labctl stack apply`, and a merge deploys. What git manages is read-only in mylab, so it's changed here. Renaming a file or folder is a removal and an addition: mylab marks the old object missing, and deletes nothing.
+A changed stack becomes a revision, and, with auto-deploy on, a deployment: a commit is the change, and a push, or a merged pull request, the deploy. What git manages is read-only in mylab, so it's changed here. Renaming a file or folder is a removal and an addition: mylab marks the old object missing, and deletes nothing.
 
 ## Other agents
 
-`AGENTS.md` is read by most agents. The skills are plain Markdown, in the `SKILL.md` format with `name` and `description` in their front matter, which several agents read. An agent that doesn't load skills by itself can be told: "read `skills/deploy/SKILL.md` and follow it".
+`AGENTS.md` is read by most agents. The skills are plain Markdown, in the `SKILL.md` format with `name` and `description` in their front matter, which several agents read. An agent that doesn't load skills by itself can be told: "read `skills/onboarding/SKILL.md` and follow it".
 
 ## Contributing
 
