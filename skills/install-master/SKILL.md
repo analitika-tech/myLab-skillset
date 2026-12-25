@@ -34,7 +34,7 @@ Ask once, with what you'll do. Take the defaults where they say nothing, and say
 | **How it's reached, and its TLS** | A public name, with a certificate from Let's Encrypt: a DNS record that points at the host, and 80/tcp, 443/tcp and 443/udp open to the internet. The release's files do this as they are | A private name, on a LAN or a VPN, with Caddy's own CA: `references/private-name.md` |
 | **Mail** | Their SMTP account: host, port, user, TLS (`starttls`, or `tls` on 465), and the sender. The master sends invites and sign-in links with it | For a trial, placeholders. The master starts, and the first admin needs no mail, but nobody else can be invited. The record says so |
 | **The version** | The newest release: `git ls-remote --tags --refs https://github.com/analitika-tech/mylab 'v*'`. A stable one, unless `docs/site/README.md` says that the site takes pre-releases | With no release yet, `main`'s development build, built on the host. Tell the person that no release vouches for it |
-| **The image's registry** | The release's, which `.env.example` names | A mirror of the site's own, in `MYLAB_IMAGE` |
+| **The image's registry** | GitHub's container registry: `ghcr.io/analitika-tech/mylab/platform`, `compose.yaml`'s default, which anyone pulls without a login | A mirror of the site's own, in `MYLAB_IMAGE` |
 
 Write the decisions into `docs/site/README.md`, "The mylab master", as you go.
 

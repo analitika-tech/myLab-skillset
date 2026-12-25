@@ -14,7 +14,7 @@ The release's `docs/site/operations/running.md` and `troubleshooting.md` cover t
 | --- | --- |
 | `docker compose up` refuses, with `set MYLAB_… in .env` | A required setting is missing from `.env`: the version, the domain, the SMTP host or the sender |
 | `manifest unknown` when pulling | No image of that tag: `MYLAB_VERSION` is a release's version *without* the `v`, such as `0.2.0`. Without a release, build the image (`SKILL.md`, step 6) |
-| `denied` or `unauthorized` when pulling | `MYLAB_IMAGE` names a registry that wants a login: `docker login <registry>` on the host, by the person, with a read-only token. It's never stored here |
+| `denied` or `unauthorized` when pulling | From `ghcr.io/analitika-tech/mylab/platform`, which needs no login: the tag isn't a release's, or the release's package isn't public yet, which is for mylab's maintainers to fix. From a mirror in `MYLAB_IMAGE`: it wants a login, `docker login <registry>` on the host, by the person, with a read-only token, never stored here |
 | `Pool overlaps with other one on this address space` | The compose network's subnet is taken: set `MYLAB_SUBNET` to a free `/24` |
 | `address already in use` on 80 or 443 | Another web server runs on the host. Stop it only with the person's yes |
 | The master restarts, or stays `unhealthy` | Its log names the reason, usually a secret file: `ls -ln secrets/` must show `-rw-------` and `10001 10001` for each. The KEK must be 32 random bytes in base64, as `openssl rand -base64 32` writes them |
