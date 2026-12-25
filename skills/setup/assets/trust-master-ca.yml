@@ -1,0 +1,44 @@
+# trust-master-ca: makes the project's servers trust the CA of a myLab master
+# whose certificate isn't public, such as one from Caddy's own CA. Run it
+# before worker-install: a worker connects only to a master whose certificate
+# its server trusts, and worker-install downloads the worker from the master.
+#
+# The certificate is the platform variable MASTER_ROOT_CA: the CA's root, in
+# PEM. It's public, so the variable isn't secret. Debian and Ubuntu only.
+# Running it again changes nothing.
+
+- name: Trust the myLab master's CA
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    master_root_ca: "{{ mylab_vars.MASTER_ROOT_CA | default('') }}"
+  tasks:
+    - name: Refuse a run without the certificate
+      run_once: true
+      ansible.builtin.assert:
+        that: master_root_ca is search('-----BEGIN CERTIFICATE-----')
+        fail_msg: >-
+          Set the platform variable MASTER_ROOT_CA to the master's root certificate, in PEM:
+          labctl platform-variable create MASTER_ROOT_CA --value-file root-ca.crt
+
+    - name: Refuse a server that isn't Debian or Ubuntu
+      ansible.builtin.assert:
+        that: ansible_facts.os_family == 'Debian'
+        fail_msg: >-
+          {{ inventory_hostname }} runs {{ ansible_facts.distribution }}: add the certificate to its
+          trust store by hand, the way its distribution does.
+
+    - name: Install the certificate
+      ansible.builtin.copy:
+        dest: /usr/local/share/ca-certificates/mylab-master.crt
+        content: "{{ master_root_ca | trim }}\n"
+        owner: root
+        group: root
+        mode: "0644"
+      register: ca_file
+
+    - name: Update the trust store
+      when: ca_file.changed
+      ansible.builtin.command:
+        argv: [update-ca-certificates]

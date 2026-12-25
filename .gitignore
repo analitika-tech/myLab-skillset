@@ -1,0 +1,20 @@
+# Secrets never belong here: values live in myLab's secret variables or a
+# password manager (AGENTS.md). These catch the usual files by mistake; a
+# secret scanner in pre-commit and CI catches the rest.
+.env
+.env.*
+*.key
+*-key.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+secrets/
+*token*.txt
+*pass*.txt
+*secret*.txt
+
+# Scratch
+.DS_Store
+*.swp
+tmp/
